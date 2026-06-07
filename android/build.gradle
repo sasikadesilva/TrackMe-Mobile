@@ -1,0 +1,26 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+// Force all plugin subprojects to compile against SDK 36 after their
+// own build.gradle has run (gradle.afterProject fires post-configuration).
+gradle.afterProject { proj ->
+    if (proj.hasProperty("android")) {
+        proj.android.compileSdkVersion 36
+    }
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
